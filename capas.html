@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de capas | hdzaum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#000;--ink:#ffe9d0;--dim:#c2ab90;--neon:#ff7a00;--neon-hi:#ffa24a;--panel:#110701;--line:#5a2b08}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Poppins",system-ui,sans-serif;font-weight:500;line-height:1.4;padding:20px 16px 40px}
+  h1{font-weight:800;font-size:26px;text-shadow:0 0 14px rgba(255,122,0,.7)}
+  .sub{color:var(--dim);font-size:14px;margin-top:4px;max-width:60ch}
+  .app{display:grid;gap:24px;margin-top:20px;max-width:1000px;margin-inline:auto}
+  @media(min-width:860px){.app{grid-template-columns:340px 1fr;align-items:start}}
+  form{display:grid;gap:14px}
+  label{display:grid;gap:6px;font-size:14px;font-weight:600}
+  label small{font-weight:500;color:var(--dim)}
+  input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+  input[type=text]:focus{outline:2px solid var(--neon);border-color:var(--neon)}
+  input[type=range]{width:100%;accent-color:var(--neon)}
+  input[type=file]{font:inherit;color:var(--dim);font-size:13px}
+  input[type=file]::file-selector-button{margin-right:10px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--neon);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+  .row{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .row input{accent-color:var(--neon);width:18px;height:18px}
+  button.dl{padding:16px;border-radius:14px;border:2px solid var(--neon);background:rgba(255,122,0,.15);color:var(--ink);font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 0 18px rgba(255,122,0,.45)}
+  button.dl:active,button.dl:hover{background:var(--neon);color:#000}
+  .prev{display:grid;justify-items:center;gap:8px}
+  canvas{width:100%;max-width:405px;height:auto;aspect-ratio:9/16;border:1.5px solid var(--line);border-radius:12px;background:#000}
+  .hint{color:var(--dim);font-size:13px;text-align:center;max-width:405px}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Gerador de capas</h1>
+<p class="sub">Suba um frame do clipe, escreva o texto e baixe a capa pronta (1080x1920). Nada é enviado pra internet: tudo acontece no seu navegador.</p>
+
+<div class="app">
+  <form id="f" onsubmit="return false">
+    <label>Imagem do clipe <small>print ou frame do vídeo</small>
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <label>Zoom <input type="range" id="zoom" min="100" max="300" value="100"></label>
+    <label>Posição horizontal <input type="range" id="px" min="-100" max="100" value="0"></label>
+    <label>Posição vertical <input type="range" id="py" min="-100" max="100" value="0"></label>
+    <label>Texto, linha 1 <small>branca</small>
+      <input type="text" id="t1" value="ELE NÃO ESPERAVA" maxlength="28">
+    </label>
+    <label>Texto, linha 2 <small>laranja neon, em destaque</small>
+      <input type="text" id="t2" value="ESSA QUEDA" maxlength="22">
+    </label>
+    <label>Jogo ou série <small>canto superior direito</small>
+      <input type="text" id="tag" value="GTA 6 #15" maxlength="16">
+    </label>
+    <label>Escurecer a parte de baixo <input type="range" id="dark" min="0" max="100" value="70"></label>
+    <div class="row"><input type="checkbox" id="badge" checked><label for="badge" style="display:inline">Mostrar selo LIVE</label></div>
+    <div class="row"><input type="checkbox" id="guide" checked><label for="guide" style="display:inline">Mostrar guia da grade (só na prévia)</label></div>
+    <button class="dl" id="dl" type="button">Baixar capa em PNG</button>
+  </form>
+
+  <div class="prev">
+    <canvas id="c" width="1080" height="1920" aria-label="Prévia da capa"></canvas>
+    <p class="hint">As faixas escuras de cima e de baixo da prévia mostram o que o Instagram corta na grade do perfil (formato 3:4). Elas não aparecem na imagem baixada.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W=1080,H=1920;
+  var cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var img=null;
+  var $=function(id){return document.getElementById(id)};
+  var NEON='#ff7a00',CREAM='#ffe9d0',FONT='Poppins, system-ui, sans-serif';
+
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function fit(text,weight,start,min,maxW){
+    var s=start;
+    while(s>min){ctx.font=weight+' '+s+'px '+FONT;if(ctx.measureText(text).width<=maxW)break;s-=2}
+    return s;
+  }
+  function glowText(text,x,y,size,weight,color,blur){
+    ctx.font=weight+' '+size+'px '+FONT;ctx.textAlign='center';ctx.fillStyle=color;
+    ctx.shadowColor=NEON;ctx.shadowBlur=blur;ctx.fillText(text,x,y);
+    ctx.shadowBlur=blur*0.45;ctx.fillText(text,x,y);
+    ctx.shadowBlur=0;ctx.fillText(text,x,y);
+  }
+
+  function draw(guide){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.shadowBlur=0;
+    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+
+    if(img){
+      var z=parseFloat($('zoom').value)/100;
+      var base=Math.max(W/img.width,H/img.height),s=base*z;
+      var w=img.width*s,h=img.height*s;
+      var x=(W-w)/2+(parseFloat($('px').value)/100)*((w-W)/2);
+      var y=(H-h)/2+(parseFloat($('py').value)/100)*((h-H)/2);
+      ctx.drawImage(img,x,y,w,h);
+    }else{
+      var g0=ctx.createRadialGradient(W/2,H*0.45,40,W/2,H*0.45,900);
+      g0.addColorStop(0,'rgba(255,90,0,.35)');g0.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g0;ctx.fillRect(0,0,W,H);
+      ctx.font='600 40px '+FONT;ctx.textAlign='center';ctx.fillStyle='rgba(255,233,208,.55)';
+      ctx.fillText('Escolha uma imagem do clipe',W/2,H/2-60);
+    }
+
+    // escurecimento: topo leve e base forte, pro texto ficar legível
+    var a=parseFloat($('dark').value)/100;
+    var gt=ctx.createLinearGradient(0,0,0,520);
+    gt.addColorStop(0,'rgba(0,0,0,.45)');gt.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gt;ctx.fillRect(0,0,W,520);
+    var gb=ctx.createLinearGradient(0,820,0,1700);
+    gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(1,'rgba(0,0,0,'+(0.96*a).toFixed(3)+')');
+    ctx.fillStyle=gb;ctx.fillRect(0,820,W,880);
+
+    // moldura neon (dentro da área que aparece na grade 3:4)
+    ctx.lineWidth=8;ctx.strokeStyle=NEON;
+    ctx.shadowColor=NEON;ctx.shadowBlur=34;rr(40,280,1000,1360,30);ctx.stroke();
+    ctx.shadowBlur=12;rr(40,280,1000,1360,30);ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // selo LIVE
+    if($('badge').checked){
+      ctx.fillStyle='rgba(0,0,0,.6)';rr(84,324,246,84,18);ctx.fill();
+      ctx.lineWidth=5;ctx.strokeStyle=NEON;rr(84,324,246,84,18);ctx.stroke();
+      ctx.fillStyle='#ff2b2b';ctx.shadowColor='#ff2b2b';ctx.shadowBlur=16;
+      ctx.beginPath();ctx.arc(130,366,13,0,6.2832);ctx.fill();ctx.shadowBlur=0;
+      ctx.font='800 44px '+FONT;ctx.textAlign='left';ctx.fillStyle=CREAM;ctx.fillText('LIVE',164,382);
+    }
+    // tag do jogo
+    var tag=$('tag').value.trim().toUpperCase();
+    if(tag){
+      ctx.font='800 38px '+FONT;var tw=ctx.measureText(tag).width,pw=tw+56;
+      ctx.fillStyle='rgba(0,0,0,.6)';rr(996-pw,324,pw,84,18);ctx.fill();
+      ctx.lineWidth=5;ctx.strokeStyle=NEON;rr(996-pw,324,pw,84,18);ctx.stroke();
+      ctx.textAlign='center';ctx.fillStyle=CREAM;ctx.fillText(tag,996-pw/2,380);
+    }
+
+    // título em duas linhas
+    var l1=$('t1').value.trim().toUpperCase(),l2=$('t2').value.trim().toUpperCase();
+    var maxW=880,y2=1496,s2=0,s1=0;
+    if(l2){s2=fit(l2,800,176,56,maxW);glowText(l2,W/2,y2,s2,800,NEON,34)}
+    if(l1){s1=fit(l1,800,112,44,maxW);var y1=l2?(y2-s2*0.74-34):y2;glowText(l1,W/2,y1,s1,800,CREAM,18)}
+
+    // rodapé
+    ctx.font='600 44px '+FONT;ctx.textAlign='center';ctx.fillStyle='rgba(255,233,208,.92)';
+    ctx.fillText('@hdzaum',W/2,1580);
+
+    // guia da grade (só na prévia)
+    if(guide){
+      ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,240);ctx.fillRect(0,1680,W,240);
+      ctx.setLineDash([18,14]);ctx.lineWidth=4;ctx.strokeStyle='rgba(255,233,208,.7)';
+      ctx.beginPath();ctx.moveTo(0,240);ctx.lineTo(W,240);ctx.moveTo(0,1680);ctx.lineTo(W,1680);ctx.stroke();ctx.setLineDash([]);
+      ctx.font='600 34px '+FONT;ctx.textAlign='center';ctx.fillStyle='rgba(255,233,208,.9)';
+      ctx.fillText('cortado na grade',W/2,140);ctx.fillText('cortado na grade',W/2,1800);
+    }
+  }
+  function render(){draw($('guide').checked)}
+
+  ['zoom','px','py','t1','t2','tag','dark','badge','guide'].forEach(function(id){
+    $(id).addEventListener('input',render);$(id).addEventListener('change',render);
+  });
+  $('file').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){var i=new Image();i.onload=function(){img=i;render()};i.src=r.result};
+    r.readAsDataURL(f);
+  });
+  $('dl').addEventListener('click',function(){
+    draw(false);
+    cv.toBlob(function(b){
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);
+      var nome=($('t2').value||$('t1').value||'capa').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'capa';
+      a.download='capa-hdzaum-'+nome+'.png';document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+      render();
+    },'image/png');
+  });
+
+  // a fonte precisa estar carregada antes de desenhar
+  render();
+  if(document.fonts&&document.fonts.load){
+    Promise.all([document.fonts.load('800 100px Poppins'),document.fonts.load('600 40px Poppins')]).then(render,render);
+  }
+})();
+</script>
+</body>
+</html>

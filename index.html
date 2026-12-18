@@ -106,7 +106,9 @@
   }
   .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
   body.live .status{border-color:var(--neon);box-shadow:0 0 16px rgba(255,122,0,.45)}
-  body.live .dot{background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pulse 1.2s ease-in-out infinite}
+  body.live .dot{background:#ff2b2b;box-shadow:0 0 8px #ff2b2b,0 0 18px rgba(255,43,43,.65);animation:blink 1.2s steps(1,end) infinite}
+  body.live #statusText{font-weight:800;letter-spacing:.04em}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.12}}
   @keyframes pulse{50%{opacity:.25}}
 
   /* ---------- botão principal ---------- */
@@ -195,12 +197,36 @@
   .foot a{display:inline-block;padding:10px 6px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--neon);text-underline-offset:4px}
   .foot p+p{margin-top:2px}
 
+  /* ---------- faixa de alerta de live ---------- */
+  [hidden]{display:none!important}
+  .alert{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top)) max(16px,calc((100vw - 448px)/2)) 10px;
+    background:var(--neon);color:#000;
+    box-shadow:0 6px 28px rgba(255,122,0,.55);
+    animation:drop .35s ease-out;
+  }
+  @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
+  body.live .alert .dot{background:#000;box-shadow:none}
+  .alert-text{flex:1;min-width:0;line-height:1.25}
+  .alert-text b{display:block;font-weight:800;font-size:16px}
+  .alert-text span{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alert-go{flex:none;background:#000;color:var(--neon-hi);font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;transition:background .12s ease,color .12s ease}
+  .alert:active .alert-go{background:var(--ink);color:#000}
+  @media (hover:hover){.alert:hover .alert-go{background:var(--ink);color:#000}}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
 </style>
 </head>
 <body>
+<a class="alert" id="alert" href="https://twitch.tv/hdzaum" target="_blank" rel="noopener noreferrer" role="status" hidden>
+  <span class="dot"></span>
+  <span class="alert-text"><b>LIVE ROLANDO AGORA</b><span id="alertGame" hidden></span></span>
+  <span class="alert-go">Entrar</span>
+</a>
 <main class="wrap">
 
   <header class="hero">
@@ -312,27 +338,54 @@
     });
   });
 
-  /* Aviso de "ao vivo agora" (opcional).
-     Usa o serviço gratuito decapi.me, que informa há quanto tempo o canal está no ar.
-     Se falhar ou o canal estiver offline, a página continua normal.
-     Para desligar, troque true por false. */
-  var CHECAR_LIVE=true;
-  if(CHECAR_LIVE && window.fetch){
+  /* Aviso de "ao vivo agora".
+     Pergunta ao serviço gratuito decapi.me se o canal está no ar, ao abrir a página
+     e a cada 60 segundos. Se o serviço falhar, nada quebra e o último estado é mantido.
+     Para desligar, troque true por false.
+     Para ver como fica sem estar ao vivo, abra a página com ?live no final do endereço. */
+  var CHECAR_LIVE=true, CANAL='hdzaum', INTERVALO=60000;
+  var statusEl=document.getElementById('statusText');
+  var ctaEl=document.getElementById('ctaTitle');
+  var alertEl=document.getElementById('alert');
+  var alertGame=document.getElementById('alertGame');
+  var STATUS_PADRAO=statusEl.textContent, CTA_PADRAO=ctaEl.textContent, TITULO_PADRAO=document.title;
+
+  function pedir(tipo){
     var ctl=('AbortController' in window)?new AbortController():null;
-    var timer=setTimeout(function(){ctl&&ctl.abort()},4000);
-    fetch('https://decapi.me/twitch/uptime/hdzaum',{cache:'no-store',signal:ctl?ctl.signal:undefined})
-      .then(function(r){return r.ok?r.text():''})
-      .then(function(txt){
-        clearTimeout(timer);
-        txt=(txt||'').trim().toLowerCase();
-        var off=!txt||txt.indexOf('offline')>-1||txt.indexOf('error')>-1||txt.indexOf('not found')>-1||txt.indexOf('user not')>-1||txt.indexOf('does not exist')>-1;
-        if(!off){
-          document.body.classList.add('live');
-          document.getElementById('statusText').textContent='Ao vivo agora';
-          document.getElementById('ctaTitle').textContent='Estou ao vivo, entra aí';
-        }
-      })
-      .catch(function(){});
+    var t=setTimeout(function(){ctl&&ctl.abort()},5000);
+    return fetch('https://decapi.me/twitch/'+tipo+'/'+CANAL,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+      .then(function(r){clearTimeout(t);return r.ok?r.text():''})
+      .then(function(x){return (x||'').trim()});
+  }
+  function invalido(txt){
+    return !txt||txt.length>80||/offline|error|not found|user not|does not exist/i.test(txt);
+  }
+  function setLive(on,detalhe){
+    document.body.classList.toggle('live',on);
+    statusEl.textContent=on?'LIVE ROLANDO AGORA':STATUS_PADRAO;
+    ctaEl.textContent=on?'Estou ao vivo, entra aí':CTA_PADRAO;
+    document.title=on?'\uD83D\uDD34 Live rolando | hdzaum':TITULO_PADRAO;
+    alertEl.hidden=!on;
+    alertGame.textContent=(on&&detalhe)?detalhe:'';
+    alertGame.hidden=!(on&&detalhe);
+  }
+  function checar(){
+    pedir('uptime').then(function(up){
+      if(invalido(up)){setLive(false);return}
+      setLive(true);
+      pedir('game').then(function(g){
+        if(!invalido(g)) setLive(true,'Jogando '+g);
+      }).catch(function(){});
+    }).catch(function(){});
+  }
+  if(CHECAR_LIVE && window.fetch){
+    if(/[?&]live(=|&|$)/.test(location.search)){
+      setLive(true,'Modo de teste');
+    }else{
+      checar();
+      setInterval(function(){if(!document.hidden)checar()},INTERVALO);
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)checar()});
+    }
   }
 })();
 </script>

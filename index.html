@@ -120,6 +120,25 @@
   @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.12}}
   @keyframes pulse{50%{opacity:.25}}
 
+  /* ---------- aviso de férias ---------- */
+  .ferias{
+    margin-top:22px;
+    padding:18px 18px 20px;
+    border:2px dashed var(--neon);
+    border-radius:18px;
+    background:var(--panel);
+    text-align:center;
+  }
+  .ferias-tag{
+    display:inline-block;
+    padding:4px 12px;
+    border-radius:999px;
+    background:var(--neon);color:#000;
+    font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .ferias h2{margin-top:10px;font-size:24px;text-shadow:0 0 14px rgba(255,122,0,.6);text-wrap:balance}
+  .ferias p{margin-top:6px;font-size:14.5px;color:var(--dim);text-wrap:balance}
+
   /* ---------- botão principal ---------- */
   .cta{
     display:block;
@@ -267,6 +286,13 @@
     <p class="status" id="status"><span class="dot"></span><span id="statusText">Lives a partir das 22h30. Avisos nos stories.</span></p>
   </header>
 
+  <!-- Aviso de férias: some sozinho a partir de 08/01/2027 (ver o script no fim da página). -->
+  <section class="ferias" id="ferias" aria-labelledby="feriasTitulo">
+    <span class="ferias-tag" id="feriasTag">De férias</span>
+    <h2 id="feriasTitulo">As lives voltam dia 07/01</h2>
+    <p id="feriasTexto">Fechei o ano zerando o GTA 6. Valeu por cada live em 2026, nos vemos em janeiro!</p>
+  </section>
+
   <a class="cta" id="cta" href="https://twitch.tv/hdzaum" target="_blank" rel="noopener noreferrer">
     <svg class="ico cta-ico" aria-hidden="true"><use href="#i-twitch"/></svg>
     <span class="cta-title" id="ctaTitle">Vem pra live na Twitch</span>
@@ -334,6 +360,25 @@
 
 <script>
 (function(){
+  /* Férias: até 06/01 mostra o aviso, em 07/01 vira "voltam hoje",
+     a partir de 08/01 o aviso some sozinho (horário de Brasília). */
+  var agora=Date.now();
+  var VOLTA=new Date('2027-01-07T00:00:00-03:00').getTime();
+  var FIM=new Date('2027-01-08T00:00:00-03:00').getTime();
+  var ferias=document.getElementById('ferias');
+  if(ferias){
+    if(agora>=FIM){
+      ferias.parentNode.removeChild(ferias);
+    }else if(agora>=VOLTA){
+      document.getElementById('feriasTag').textContent='Hoje tem live';
+      document.getElementById('feriasTitulo').textContent='As lives voltam hoje!';
+      document.getElementById('feriasTexto').textContent='Acabaram as férias. Te espero na live!';
+    }else{
+      document.getElementById('statusText').textContent='De férias. Lives voltam dia 07/01.';
+      document.getElementById('ctaTitle').textContent='Segue na Twitch pra não perder a volta';
+    }
+  }
+
   /* Foto: se não achar avatar.jpg, mostra o monograma */
   var img=document.getElementById('avatarImg');
   function mono(){

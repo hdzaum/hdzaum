@@ -43,6 +43,8 @@
   .facts span{display:block;margin-top:4px;font-weight:800;font-size:15.5px;line-height:1.3}
   .cta{display:block;margin-top:14px;padding:16px;text-align:center;font-weight:800;border:2px solid var(--neon);border-radius:14px;box-shadow:0 0 18px rgba(255,122,0,.35)}
   .cta:hover{background:var(--neon);color:#000}
+  .copiar{width:100%;margin-top:10px;font:inherit;font-weight:600;color:inherit;background:transparent;border:1.5px solid var(--line);box-shadow:none;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   @media (max-width:360px){.facts{grid-template-columns:1fr}}
   @media (min-width:960px){
     body::before{height:100vh}
@@ -56,6 +58,8 @@
     .resumo h2{margin-top:0}
     .card{padding:24px}
     .facts li{padding:18px}
+    .acoes{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:16px}
+    .acoes .cta{margin-top:0;display:grid;place-items:center}
   }
 </style>
 </head>
@@ -90,15 +94,19 @@
   <h2>Parcerias e marcas</h2>
   <section class="card">
     <p>Topo ações com marcas de games, periféricos e tecnologia: live patrocinada, review, sorteio e divulgação nas redes.</p>
-    <a class="cta" href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">Mandar proposta por e-mail</a>
+    <div class="acoes">
+      <a class="cta" data-proposta href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">Mandar proposta por e-mail</a>
+      <button class="cta copiar" type="button" data-copiar-email>Copiar e-mail</button>
+    </div>
   </section>
   </div>
   </div>
   <footer class="foot">
     <p><a href="./">Todos os links</a> · <a href="setup">Meu setup</a></p>
-    <p>Parcerias: <a href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">hdzaum.contato@gmail.com</a></p>
+    <p>Parcerias: <a data-copiar-email href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">hdzaum.contato@gmail.com</a></p>
   </footer>
 </main>
 
+<script src="contato.js"></script>
 </body>
 </html>

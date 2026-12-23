@@ -44,6 +44,19 @@
   .cta{display:block;margin-top:14px;padding:16px;text-align:center;font-weight:800;border:2px solid var(--neon);border-radius:14px;box-shadow:0 0 18px rgba(255,122,0,.35)}
   .cta:hover{background:var(--neon);color:#000}
   @media (max-width:360px){.facts{grid-template-columns:1fr}}
+  @media (min-width:960px){
+    body::before{height:100vh}
+    body::after{content:"";position:fixed;right:-90px;bottom:-110px;width:620px;height:620px;background:url(mascote.png) center/contain no-repeat;opacity:.13;pointer-events:none}
+    .wrap{z-index:1;max-width:1200px;padding:32px 40px 36px}
+    h1{font-size:64px}
+    .top{margin:0 0 32px}
+    .colunas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:32px}
+    .resumo{grid-column:2;grid-row:1 / 3}
+    .marcas{grid-column:1}
+    .resumo h2{margin-top:0}
+    .card{padding:24px}
+    .facts li{padding:18px}
+  }
 </style>
 </head>
 <body>
@@ -54,11 +67,13 @@
     <h1>Sobre mim</h1>
     <p class="sub">Henzo "hdzaum" Santos, streamer e criador de conteúdo.</p>
   </header>
+  <div class="colunas">
   <section class="card">
     <p>Fala, eu sou o Henzo, o hdzaum. Comecei a fazer live em 2026 jogando Rainbow Six e hoje jogo de tudo, principalmente jogos solo e de campanha. O jogo do momento muda, a resenha continua.</p>
     <p>As lives rolam à noite, a partir das 22h30, ao mesmo tempo na Twitch, na Kick e no YouTube. Fora da live, a galera se encontra no Discord dos HDZETES.</p>
   </section>
 
+  <div class="resumo">
   <h2>Em resumo</h2>
   <ul class="facts">
     <li><b>Lives</b><span>A partir das 22h30</span></li>
@@ -69,11 +84,16 @@
     <li><b>Comunidade</b><span>HDZETES no Discord</span></li>
   </ul>
 
+  </div>
+
+  <div class="marcas">
   <h2>Parcerias e marcas</h2>
   <section class="card">
     <p>Topo ações com marcas de games, periféricos e tecnologia: live patrocinada, review, sorteio e divulgação nas redes.</p>
     <a class="cta" href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">Mandar proposta por e-mail</a>
   </section>
+  </div>
+  </div>
   <footer class="foot">
     <p><a href="./">Todos os links</a> · <a href="setup">Meu setup</a></p>
     <p>Parcerias: <a href="mailto:hdzaum.contato@gmail.com?subject=Parceria%20hdzaum">hdzaum.contato@gmail.com</a></p>

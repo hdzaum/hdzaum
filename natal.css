@@ -15,3 +15,28 @@ html.natal{
 }
 html.natal .pic{background:#56050d}
 html.natal body.live .status .dot{background:#fff;box-shadow:0 0 8px #fff}
+
+/* ---------- enfeites (criados pelo natal.js) ---------- */
+.natal-neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.natal-luzes{position:absolute;top:env(safe-area-inset-top);left:0;width:100%;height:34px;overflow:hidden;pointer-events:none}
+.natal-luzes svg{display:block}
+.natal-luzes .b{animation:natal-pisca 1.8s ease-in-out infinite}
+.natal-luzes .b1{animation-delay:-.6s}
+.natal-luzes .b2{animation-delay:-1.2s}
+@keyframes natal-pisca{50%{opacity:.35}}
+html.natal .hero,html.natal .top{position:relative}
+.natal-arvore{position:absolute;top:6px;width:86px;height:auto;pointer-events:none}
+.natal-arvore.e{left:calc(50% - 158px)}
+.natal-arvore.d{right:calc(50% - 158px)}
+.top .natal-arvore{top:-6px;width:58px}
+@media (max-width:350px){.natal-arvore{width:66px}.natal-arvore.e{left:0}.natal-arvore.d{right:0}}
+.natal-bosque{position:relative;display:block;width:100%;height:130px;margin-top:-20px;pointer-events:none}
+@media (min-width:960px){
+  .hero .natal-arvore{top:0;width:112px}
+  .hero .natal-arvore.e{left:190px}
+  .hero .natal-arvore.d{left:310px;right:auto;top:34px;width:86px}
+  .top .natal-arvore{width:120px;top:0}
+  .top .natal-arvore.e{left:calc(50% - 360px)}
+  .top .natal-arvore.d{right:calc(50% - 360px)}
+  .natal-bosque{flex:none;height:150px;margin:0}
+}

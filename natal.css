@@ -1,0 +1,17 @@
+/* Tema de Natal: vermelho, branco e dourado.
+   Só vale enquanto o natal.js coloca a classe "natal" no <html> (até 25/12/2026, 23h59). */
+html.natal{
+  --bg:#8c0d18;
+  --ink:#ffffff;
+  --dim:#ffdcd2;
+  --neon:#f6c544;
+  --neon-hi:#ffe08a;
+  --hot:#d99a1c;
+  --halo:#fff3c9;
+  --neon-rgb:246,197,68;
+  --hot-rgb:255,84,72;
+  --panel:#6b0711;
+  --line:#c2923a;
+}
+html.natal .pic{background:#56050d}
+html.natal body.live .status .dot{background:#fff;box-shadow:0 0 8px #fff}

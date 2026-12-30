@@ -1,0 +1,46 @@
+/* Tema de Ano Novo: preto e dourado.
+   Só vale enquanto o anonovo.js coloca a classe "anonovo" no <html> (até 07/01/2027, 22h30). */
+html.anonovo{
+  --bg:#000;
+  --ink:#fff6dc;
+  --dim:#cdb98a;
+  --neon:#f2b632;
+  --neon-hi:#ffdc7d;
+  --hot:#c98a12;
+  --halo:#fff0b8;
+  --neon-rgb:242,182,50;
+  --hot-rgb:214,150,24;
+  --panel:#100b02;
+  --line:#6b4d12;
+}
+/* presas do mamute também ficam douradas */
+html.anonovo .mascote,html.anonovo .top img{filter:hue-rotate(24deg) drop-shadow(0 0 14px rgba(var(--neon-rgb),.45))}
+html.anonovo body::after{filter:hue-rotate(24deg)}
+
+/* ---------- enfeites (criados pelo anonovo.js) ---------- */
+.an-ceu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.an-luzes{position:absolute;top:env(safe-area-inset-top);left:0;width:100%;height:34px;overflow:hidden;pointer-events:none}
+.an-luzes svg{display:block}
+.an-luzes .b{animation:an-pisca 1.8s ease-in-out infinite}
+.an-luzes .b1{animation-delay:-.6s}
+.an-luzes .b2{animation-delay:-1.2s}
+@keyframes an-pisca{50%{opacity:.35}}
+html.anonovo .hero,html.anonovo .top{position:relative}
+.an-taca{position:absolute;top:8px;width:50px;height:auto;pointer-events:none}
+.an-taca.e{left:calc(50% - 138px);transform:rotate(12deg)}
+.an-taca.d{right:calc(50% - 138px);transform:scaleX(-1) rotate(12deg)}
+.top .an-taca{top:-8px;width:36px}
+.top .an-taca.e{left:calc(50% - 104px)}
+.top .an-taca.d{right:calc(50% - 104px)}
+.an-cidade{position:relative;display:block;width:100%;height:150px;margin-top:-20px;pointer-events:none}
+@media (min-width:960px){
+  .hero .an-taca{top:4px;width:62px}
+  .hero .an-taca.e{left:178px}
+  .hero .an-taca.d{left:246px;right:auto}
+  .top .an-taca{width:56px;top:4px}
+  .top .an-taca.e{left:calc(50% - 320px)}
+  .top .an-taca.d{right:calc(50% - 320px)}
+  .an-cidade{flex:none;height:170px;margin:0}
+}
+@media (prefers-reduced-motion:reduce){.an-luzes .b{animation:none}}
+html.anonovo .pic{background:#1a1204}

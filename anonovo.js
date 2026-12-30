@@ -1,10 +1,9 @@
-/* Liga o tema de Ano Novo (anonovo.css) até 07/01/2027 às 22h30, horário de Brasília,
+/* Liga o tema de Ano Novo (anonovo.css) de 01/01/2027 00h00 até 07/01/2027 às 22h30, horário de Brasília,
    que é quando as lives voltam. Depois disso o site volta sozinho pro laranja e preto. */
 (function(){
-  var FIM=Date.parse('2027-01-07T22:30:00-03:00'), falta=FIM-Date.now();
-  if(falta<=0) return;
-  var raiz=document.documentElement, ligado=true;
-  raiz.classList.add('anonovo');
+  var INICIO=Date.parse('2027-01-01T00:00:00-03:00'), FIM=Date.parse('2027-01-07T22:30:00-03:00');
+  if(Date.now()>=FIM) return;
+  var raiz=document.documentElement, ligado=false;
 
   /* quem estiver com a página aberta na hora vê a troca sem recarregar (não derruba o player da live) */
   function desliga(){
@@ -12,9 +11,16 @@
     raiz.classList.remove('anonovo');
     document.querySelectorAll('.an-ceu,.an-luzes,.an-taca,.an-cidade').forEach(function(e){e.parentNode.removeChild(e)});
     window.removeEventListener('resize',luzes);
-    document.dispatchEvent(new Event('anonovo-fim'));
+    document.dispatchEvent(new Event('anonovo-troca'));
   }
-  if(falta<2147483647) setTimeout(desliga,falta+500);
+  function depois(fn,quando){var ms=quando-Date.now();if(ms<2147483647) setTimeout(fn,Math.max(0,ms)+500)}
+  function liga(){
+    ligado=true;
+    raiz.classList.add('anonovo');
+    document.dispatchEvent(new Event('anonovo-troca'));
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enfeita); else enfeita();
+    depois(desliga,FIM);
+  }
 
   var calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var OURO=['#f2b632','#ffdc7d','#fff6dc','#c98a12'];
@@ -118,5 +124,6 @@
     if(topo) topo.insertAdjacentHTML('beforeend',taca('e')+taca('d'));
     window.addEventListener('resize',luzes);
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enfeita); else enfeita();
+  /* antes da virada fica tudo normal; quem estiver com a página aberta à meia-noite vê o tema ligar */
+  if(Date.now()>=INICIO) liga(); else depois(liga,INICIO);
 })();

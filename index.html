@@ -161,6 +161,25 @@
     .cta:hover .cta-sub{color:#000}
   }
 
+  /* ---------- retrospectiva 2026 ---------- */
+  .retro{margin-top:18px}
+  .retro-card{
+    display:flex;align-items:center;gap:16px;width:100%;padding:12px;
+    font:inherit;color:inherit;text-align:left;cursor:pointer;
+    background:var(--panel);border:1.5px solid var(--neon);border-radius:18px;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .retro-card:active{transform:scale(.985)}
+  @media (hover:hover){.retro-card:hover{box-shadow:0 0 22px rgba(var(--neon-rgb),.5)}}
+  .retro-capa{position:relative;flex:none;width:104px;height:104px;border-radius:12px;overflow:hidden}
+  .retro-capa img{display:block;width:100%;height:100%;object-fit:cover}
+  .retro-capa svg{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
+  .retro-capa circle{fill:var(--neon)}
+  .retro-txt b{display:block;font-weight:800;font-size:19px;line-height:1.2}
+  .retro-txt span{display:block;margin-top:5px;font-size:13.5px;color:var(--dim)}
+  .retro-video{width:100%;max-width:320px;aspect-ratio:9/16;margin:0 auto;border:2px solid var(--neon);border-radius:18px;overflow:hidden;background:#000}
+  .retro-video iframe{display:block;width:100%;height:100%;border:0}
+
   /* ---------- botões de rede ---------- */
   .group{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .btn{
@@ -352,6 +371,14 @@
     <p id="feriasTexto">Fechei o ano zerando o GTA 6. Valeu por cada live em 2026, nos vemos em janeiro!</p>
   </section>
 
+  <!-- Retrospectiva 2026: aparece de 31/12/2026 17h até 07/01/2027 22h30 (ver o script no fim da página). -->
+  <section class="retro" id="retro" aria-label="Retrospectiva 2026" hidden>
+    <button class="retro-card" id="retroPlay" type="button" data-goatcounter-click="clique-retrospectiva" data-goatcounter-title="retrospectiva">
+      <span class="retro-capa"><img src="retro.jpg" alt="" width="104" height="104"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22"/><path d="M17 13l15 9-15 9z"/></svg></span>
+      <span class="retro-txt"><b>Meu primeiro ano fazendo live</b><span>Assista à retrospectiva 2026</span></span>
+    </button>
+  </section>
+
   <a data-goatcounter-click="clique-twitch" data-goatcounter-title="twitch" class="cta" id="cta" href="https://twitch.tv/hdzaum" target="_blank" rel="noopener noreferrer">
     <svg class="ico cta-ico" aria-hidden="true"><use href="#i-twitch"/></svg>
     <span class="cta-title" id="ctaTitle">Vem pra live na Twitch</span>
@@ -465,6 +492,28 @@
   }
   img.addEventListener('error',mono);
   if(img.complete && img.naturalWidth===0) mono();
+
+  /* Retrospectiva 2026: entra e sai sozinha (horário de Brasília). O vídeo do YouTube só carrega no toque. */
+  (function(){
+    var VIDEO='7lnfT3-wkpY';
+    var INI=Date.parse('2026-12-31T17:00:00-03:00'), FIM=Date.parse('2027-01-07T22:30:00-03:00');
+    var el=document.getElementById('retro');
+    function ver(){
+      var t=Date.now();
+      el.hidden=t<INI||t>=FIM;
+      if(t>=FIM){el.innerHTML='';clearInterval(timer)}
+    }
+    var timer=setInterval(ver,30000);ver();
+    document.getElementById('retroPlay').addEventListener('click',function(){
+      var d=document.createElement('div'),f=document.createElement('iframe');
+      d.className='retro-video';
+      f.src='https://www.youtube.com/embed/'+VIDEO+'?autoplay=1&playsinline=1&rel=0';
+      f.title='Meu primeiro ano fazendo live | Retrospectiva 2026';
+      f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+      f.referrerPolicy='strict-origin-when-cross-origin';
+      d.appendChild(f);el.innerHTML='';el.appendChild(d);
+    });
+  })();
 
   /* Copiar cupom */
   document.querySelectorAll('button[data-code]').forEach(function(btn){

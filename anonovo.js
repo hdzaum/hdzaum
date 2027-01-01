@@ -1,7 +1,7 @@
-/* Liga o tema de Ano Novo (anonovo.css) de 01/01/2027 00h00 até 07/01/2027 às 22h30, horário de Brasília,
+/* Liga o tema de Ano Novo (anonovo.css) de 31/12/2026 22h00 até 07/01/2027 às 22h30, horário de Brasília,
    que é quando as lives voltam. Depois disso o site volta sozinho pro laranja e preto. */
 (function(){
-  var INICIO=Date.parse('2027-01-01T00:00:00-03:00'), FIM=Date.parse('2027-01-07T22:30:00-03:00');
+  var INICIO=Date.parse('2026-12-31T22:00:00-03:00'), FIM=Date.parse('2027-01-07T22:30:00-03:00');
   if(Date.now()>=FIM) return;
   var raiz=document.documentElement, ligado=false;
 

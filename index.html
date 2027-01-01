@@ -275,6 +275,21 @@
   .alert:active .alert-go{background:var(--ink);color:#000}
   @media (hover:hover){.alert:hover .alert-go{background:var(--ink);color:#000}}
 
+  /* ---------- pop-up "hoje tem live" (datas no lives.txt) ---------- */
+  .hoje{
+    width:min(360px,calc(100vw - 40px));margin:auto;padding:34px 24px 24px;
+    border:2px solid var(--neon);border-radius:22px;background:var(--panel);color:var(--ink);text-align:center;
+    box-shadow:0 0 40px rgba(var(--neon-rgb),.55),inset 0 0 26px rgba(var(--neon-rgb),.14);
+  }
+  .hoje[open]{animation:surge .28s ease-out}
+  .hoje::backdrop{background:rgba(0,0,0,.78)}
+  @keyframes surge{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  .hoje h2{font-size:25px;text-shadow:0 0 14px rgba(var(--neon-rgb),.7)}
+  .hoje-hora{margin-top:6px;font-weight:800;font-size:68px;line-height:1.1;letter-spacing:-.02em;text-shadow:0 0 5px var(--halo),0 0 16px var(--neon),0 0 38px var(--hot)}
+  .hoje-jogo{margin-top:4px;font-weight:600;font-size:16px;color:var(--neon-hi);overflow-wrap:anywhere}
+  .hoje-go{display:block;margin-top:20px;padding:15px 16px;border-radius:14px;background:var(--neon);color:#000;font-weight:800;font-size:17px}
+  .hoje-x{margin-top:8px;padding:12px 20px;border:0;background:none;color:var(--dim);font:inherit;font-size:14.5px;cursor:pointer}
+
   /* ---------- desktop: duas colunas (o celular não muda) ---------- */
   .mais,.player{display:none}
   @media (min-width:960px){
@@ -348,6 +363,14 @@
   <span class="alert-text"><b>LIVE ROLANDO AGORA</b><span id="alertGame" hidden></span></span>
   <span class="alert-go">Entrar</span>
 </a>
+<!-- Pop-up "hoje tem live": abre sozinho nos dias escritos no arquivo lives.txt. Teste com ?hoje no endereço. -->
+<dialog class="hoje" id="hoje" aria-labelledby="hojeTitulo">
+  <h2 id="hojeTitulo">HOJE TEM LIVE</h2>
+  <p class="hoje-hora" id="hojeHora">22h30</p>
+  <p class="hoje-jogo" id="hojeJogo" hidden></p>
+  <a data-goatcounter-click="clique-twitch-popup-hoje" data-goatcounter-title="twitch-popup-hoje" class="hoje-go" id="hojeGo" href="https://twitch.tv/hdzaum" target="_blank" rel="noopener noreferrer">Abrir a Twitch</a>
+  <button class="hoje-x" id="hojeX" type="button">Fechar</button>
+</dialog>
 <main class="wrap">
 
   <header class="hero">
@@ -504,7 +527,9 @@
       if(t>=FIM){el.innerHTML='';clearInterval(timer)}
     }
     var timer=setInterval(ver,30000);ver();
-    document.getElementById('retroPlay').addEventListener('click',function(){
+    var play=document.getElementById('retroPlay');
+    if(!play) return; /* retrospectiva já saiu do ar */
+    play.addEventListener('click',function(){
       var d=document.createElement('div'),f=document.createElement('iframe');
       d.className='retro-video';
       f.src='https://www.youtube.com/embed/'+VIDEO+'?autoplay=1&playsinline=1&rel=0';
@@ -583,6 +608,7 @@
     }
   }
   function setLive(on,detalhe){
+    if(on) fecharHoje();
     player(on);
     document.body.classList.toggle('live',on);
     statusEl.textContent=on?'LIVE ROLANDO AGORA':STATUS_PADRAO;
@@ -592,6 +618,49 @@
     alertGame.textContent=(on&&detalhe)?detalhe:'';
     alertGame.hidden=!(on&&detalhe);
   }
+  /* Pop-up "hoje tem live": lê o lives.txt e compara com a data de Brasília.
+     Aparece uma vez por dia pra cada visitante e não abre se a live já começou.
+     O texto embaixo do nome também muda e fica o dia todo. */
+  var hojeEl=document.getElementById('hoje');
+  function fecharHoje(){if(hojeEl&&hojeEl.open) hojeEl.close()}
+  function avisoHoje(hora,jogo,chave,teste){
+    STATUS_PADRAO='Hoje tem live, '+hora+(jogo?': '+jogo:'');
+    if(!document.body.classList.contains('live')) statusEl.textContent=STATUS_PADRAO;
+    document.getElementById('hojeHora').textContent=hora;
+    var j=document.getElementById('hojeJogo');j.textContent=jogo;j.hidden=!jogo;
+    var visto=false;
+    try{visto=localStorage.getItem('hojeVisto')===chave}catch(e){}
+    if((visto&&!teste)||!hojeEl||!hojeEl.showModal) return;
+    /* espera a checagem de "ao vivo" responder antes de abrir */
+    setTimeout(function(){
+      if(document.body.classList.contains('live')||hojeEl.open) return;
+      hojeEl.showModal();
+      try{if(!teste) localStorage.setItem('hojeVisto',chave)}catch(e){}
+    },1500);
+  }
+  if(hojeEl){
+    document.getElementById('hojeX').addEventListener('click',fecharHoje);
+    document.getElementById('hojeGo').addEventListener('click',function(){setTimeout(fecharHoje,0)});
+    hojeEl.addEventListener('click',function(e){if(e.target===hojeEl){
+      var q=hojeEl.getBoundingClientRect();
+      if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom) fecharHoje();
+    }});
+  }
+  if(/[?&]hoje(=|&|$)/.test(location.search)){
+    avisoHoje('22h30','','teste',true);
+  }else if(window.fetch){
+    fetch('lives.txt?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(txt){
+      var b=new Date(Date.now()-3*3600000); /* Brasília = UTC-3 */
+      var d=b.getUTCDate(),m=b.getUTCMonth()+1,a=b.getUTCFullYear();
+      txt.split(/\r?\n/).some(function(l){
+        var x=l.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}(?:[h:]\d{2}|h))\s*(.*)$/i);
+        if(!x||+x[1]!==d||+x[2]!==m||+x[3]!==a) return false;
+        avisoHoje(x[4].toLowerCase().replace(':','h'),x[5].trim(),[a,m,d,x[4]].join('-'));
+        return true;
+      });
+    }).catch(function(){});
+  }
+
   function checar(){
     pedir('uptime').then(function(up){
       if(invalido(up)){setLive(false);return}

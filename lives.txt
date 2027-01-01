@@ -1,0 +1,7 @@
+# DIAS DE LIVE
+# Uma live por linha: dia/mês/ano horário
+# Depois do horário dá pra escrever o jogo (opcional). Exemplo:
+# 07/01/2027 22h30 Nome do jogo
+# No dia, o site mostra o aviso "HOJE TEM LIVE" sozinho. Datas passadas são ignoradas.
+
+07/01/2027 22h30
